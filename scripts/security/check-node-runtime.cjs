@@ -1,7 +1,7 @@
-// October 21, 2026 security floor. Check the official latest patch as well.
+// November 11, 2026 security floor. Check the official latest patch as well.
 const https = require('node:https');
 const fs = require('node:fs');
-const floors = {22:[22,23,4],24:[24,22,1]};
+const floors = {22:[22,23,5],24:[24,22,3]};
 function parts(v) { if(!/^v?\d+\.\d+\.\d+$/.test(v)) throw Error('Use an exact Node patch version'); return v.replace(/^v/,'').split('.').map(Number); }
 function compare(a,b) { for(let i=0;i<3;i++) { if(a[i]!==b[i]) return a[i]-b[i]; } return 0; }
 const ends = {22:'2027-04-30',24:'2028-04-30'};

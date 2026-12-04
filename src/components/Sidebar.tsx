@@ -595,7 +595,7 @@ export function Sidebar({
     });
   };
   
-  const activityLog = generateActivityLog();
+  const [activityLog, setActivityLog] = useState<ActivityLogEntry[]>(generateActivityLog);
   
   // For desktop view, allow collapsing the sidebar
   const toggleCollapsed = () => {
@@ -644,8 +644,10 @@ export function Sidebar({
   
   // Mark activity as read
   const markActivityAsRead = (id: string) => {
-    // In a real app, this would update the activity in a database
-    console.log(`Marking activity ${id} as read`);
+    // Demo read state remains local to this mounted sidebar.
+    setActivityLog(previous => previous.map(activity =>
+      activity.id === id ? { ...activity, read: true } : activity
+    ));
   };
   
   // Toggle activity type filter
@@ -684,8 +686,7 @@ export function Sidebar({
         } else {
           return a.timestamp.getTime() - b.timestamp.getTime();
         }
-      })
-      .slice(0, visibleActivities);
+      });
   };
   
   // Group activities by date
@@ -736,7 +737,8 @@ export function Sidebar({
   };
   
   // Filtered activities
-  const filteredActivities = getFilteredActivities();
+  const matchingActivities = getFilteredActivities();
+  const filteredActivities = matchingActivities.slice(0, visibleActivities);
   const groupedActivities = groupActivitiesByDate(filteredActivities);
   
   // Activity filter counts
@@ -1302,7 +1304,7 @@ export function Sidebar({
                                     )}
                                     <div className="flex items-center text-xs text-muted-foreground mt-0.5">
                                       <Clock className="h-3 w-3 mr-1 flex-shrink-0" />
-                                      <span className="truncate-text">{entry.time}</span>
+                                      <span className="truncate-text">{formatDistanceToNow(entry.timestamp, { addSuffix: true })}</span>
                                       {entry.icon && (
                                         <span className="ml-2 flex-shrink-0">{entry.icon}</span>
                                       )}
@@ -1354,7 +1356,7 @@ export function Sidebar({
                     ))}
                     
                     {/* Load more button */}
-                    {visibleActivities < activityLog.length && (
+                    {visibleActivities < matchingActivities.length && (
                       <Button 
                         variant="ghost" 
                         className="w-full h-8 text-xs"
@@ -1394,7 +1396,7 @@ export function Sidebar({
                                 <div className="flex items-center justify-between text-xs text-muted-foreground mt-0.5">
                                   <div className="flex items-center">
                                     <Clock className="h-3 w-3 mr-1 flex-shrink-0" />
-                                    <span>{entry.time}</span>
+                                    <span>{formatDistanceToNow(entry.timestamp, { addSuffix: true })}</span>
                                   </div>
                                   <Badge 
                                     variant="outline" 
@@ -1448,7 +1450,7 @@ export function Sidebar({
                     ))}
                     
                     {/* Load more button */}
-                    {visibleActivities < activityLog.length && (
+                    {visibleActivities < matchingActivities.length && (
                       <Button 
                         variant="ghost" 
                         className="w-full h-8 text-xs"
