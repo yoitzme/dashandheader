@@ -27,8 +27,13 @@ export function ThemeProvider({
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(() => {
-    const storedTheme = localStorage.getItem(storageKey);
-    return (storedTheme as Theme) || defaultTheme;
+    try {
+      const storedTheme = localStorage.getItem(storageKey);
+      return storedTheme === "light" || storedTheme === "dark" || storedTheme === "system"
+        ? storedTheme : defaultTheme;
+    } catch {
+      return defaultTheme;
+    }
   });
 
   useEffect(() => {
@@ -37,13 +42,14 @@ export function ThemeProvider({
     root.classList.remove("light", "dark");
 
     if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light";
-
-      root.classList.add(systemTheme);
-      return;
+      const media = window.matchMedia("(prefers-color-scheme: dark)");
+      const apply = () => {
+        root.classList.remove("light", "dark");
+        root.classList.add(media.matches ? "dark" : "light");
+      };
+      apply();
+      media.addEventListener("change", apply);
+      return () => media.removeEventListener("change", apply);
     }
 
     root.classList.add(theme);
@@ -52,8 +58,10 @@ export function ThemeProvider({
   const value = {
     theme,
     setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme);
       setTheme(theme);
+      try { localStorage.setItem(storageKey, theme); } catch {
+        // Theme changes still work when browser storage is blocked or full.
+      }
     },
   };
 
